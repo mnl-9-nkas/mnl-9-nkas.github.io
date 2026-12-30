@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="KENT" />
+<link rel="icon" href="data:," />
+<title>KENT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050505; --bg2:#0b0b0c; --ink:#ece9e2; --muted:#9a968d; --faint:#5c5952;
+    --line:rgba(236,233,226,.16); --red:#c8102e;
+    --sans:"Inter","Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+    --latin:var(--sans);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.8;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:hidden}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2.25rem}
+  ::selection{background:var(--red);color:#fff}
+
+  /* ---------- header ---------- */
+  header{position:fixed;inset:0 0 auto 0;z-index:80;display:flex;align-items:center;justify-content:space-between;
+    padding:0 clamp(20px,4vw,56px);height:68px;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+  header.scrolled{background:rgba(5,5,5,.86);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+  .brand{text-decoration:none;padding:10px 0}
+  .brand b{font-family:var(--latin);font-weight:300;font-size:clamp(13px,4vw,19px);letter-spacing:.28em;white-space:nowrap}
+  nav.desk{display:flex;gap:clamp(18px,3vw,40px)}
+  nav.desk a{text-decoration:none;font-family:var(--latin);font-size:13px;letter-spacing:.3em;color:var(--muted);
+    padding:10px 2px;position:relative;transition:color .3s;white-space:nowrap}
+  nav.desk a::after{content:"";position:absolute;left:0;bottom:4px;height:1px;width:0;background:var(--red);transition:width .35s}
+  nav.desk a:hover{color:var(--ink)} nav.desk a:hover::after{width:100%}
+  @media (max-width:1240px){
+    nav.desk{gap:20px}
+    nav.desk a{font-size:12px;letter-spacing:.2em}
+  }
+  .burger{display:none;width:44px;height:44px;position:relative;z-index:80}
+  .burger i{position:absolute;left:10px;right:10px;height:1px;background:var(--ink);transition:.35s}
+  .burger i:nth-child(1){top:17px}.burger i:nth-child(2){top:26px}
+  body.menu-open .burger i:nth-child(1){top:22px;transform:rotate(45deg)}
+  body.menu-open .burger i:nth-child(2){top:22px;transform:rotate(-45deg)}
+  .mobile-menu{position:fixed;inset:0;z-index:70;background:#040404;display:flex;flex-direction:column;
+    justify-content:center;padding:0 32px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
+  body.menu-open .mobile-menu{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .4s}
+  .mobile-menu a{text-decoration:none;padding:16px 0;border-bottom:1px solid var(--line)}
+  .mobile-menu a b{font-family:var(--latin);font-weight:300;font-size:clamp(22px,6.4vw,32px);letter-spacing:.22em;white-space:nowrap}
+
+  /* ---------- hero: one real frame, whole photo, nothing over it ---------- */
+  .hero{background:#000;padding-top:68px}
+  .hero .ph{max-width:1600px;margin:0 auto;background:#000}
+  .hero .ph img{width:100%;height:auto}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- sections / gallery ---------- */
+  section.work{max-width:1440px;margin:0 auto;padding:clamp(70px,11vh,130px) clamp(20px,4.5vw,64px) 10px;scroll-margin-top:60px}
+  .sec-head{display:flex;align-items:flex-end;gap:22px;margin-bottom:clamp(28px,4.5vh,48px)}
+  .sec-head h2{font-family:var(--latin);font-weight:300;font-size:clamp(28px,7.5vw,58px);letter-spacing:.24em;line-height:1;margin:0;white-space:nowrap}
+  .sec-head .line{flex:1;height:1px;background:var(--line);margin-bottom:14px;min-width:24px}
+
+  figure.shot{margin:0;position:relative;overflow:hidden;background:#111;cursor:zoom-in}
+  figure.shot img{width:100%;height:auto}
+
+  /* blocks: one large frame + small frames in a row beneath it, original aspect ratio */
+  .gig{margin-top:clamp(44px,7vh,72px)}
+  .sec-head + .gig{margin-top:0}
+  .gig-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 26px;margin-bottom:clamp(16px,2.6vh,26px)}
+  .gig-head h3{font-family:var(--latin);font-weight:300;font-size:clamp(24px,3.4vw,36px);
+    letter-spacing:.18em;line-height:1.15;margin:0}
+  .gig-head .gig-meta{font-family:var(--latin);font-size:13px;letter-spacing:.3em;color:var(--muted);margin:0}
+  .gig-head .gig-meta .venue{letter-spacing:.24em}
+  .gig-head .ig-link{margin-left:auto;font-family:var(--latin);font-size:12px;letter-spacing:.24em;
+    color:var(--muted);text-decoration:none;padding:6px 0;white-space:nowrap;transition:color .3s}
+  .gig-head .ig-link:hover{color:var(--ink)}
+  .gig-inner{max-width:1024px;margin:0 auto}
+  .gig-inner.portrait{max-width:720px}
+  .gig-strip{display:grid;gap:clamp(8px,1.2vw,16px);
+    margin-top:clamp(8px,1.2vw,16px);align-items:start}
+
+  /* FLOWER / BLACK & WHITE: no captions, no block headings — the photos
+     flow in justified rows. Every row shares one height and each frame
+     keeps its original aspect ratio, so portrait and landscape frames
+     sit together with no cropping. Row breaks are computed in JS. */
+  .justified{max-width:1180px;margin:0 auto}
+  .jrow{display:flex;align-items:flex-start}
+  .jrow.center{justify-content:center}
+  .justified figure.shot{flex:0 0 auto;width:220px}
+
+  /* still life: coming soon */
+  .coming-soon{max-width:1024px;margin:0 auto;padding:clamp(36px,7vh,72px) 0 clamp(20px,4vh,40px)}
+  .coming-soon .cs-line{width:36px;height:2px;background:var(--red);margin-bottom:28px}
+  .coming-soon p{font-family:var(--latin);font-weight:300;font-size:clamp(24px,4vw,40px);
+    letter-spacing:.34em;line-height:1.2;margin:0;color:var(--muted)}
+
+  .archive{margin-top:clamp(64px,10vh,104px)}
+  .archive-entry{display:flex;width:100%;align-items:center;justify-content:space-between;gap:24px;
+    text-align:left;padding:clamp(26px,4vh,40px) clamp(6px,2vw,28px);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .3s}
+  .archive-entry:hover{background:var(--bg2)}
+  .archive-entry .ae-main{display:block;font-family:var(--latin);font-weight:300;font-size:clamp(28px,4.2vw,44px);letter-spacing:.3em;line-height:1}
+  .archive-entry .ae-arrow{font-size:30px;color:var(--muted);transition:transform .3s,color .3s}
+  .archive-entry:hover .ae-arrow{transform:translateX(6px);color:var(--ink)}
+
+  /* archive overlay: same large + small layout as the section top */
+  .archive-view{position:fixed;inset:0;z-index:90;background:#040404;display:none;flex-direction:column}
+  .archive-view.open{display:flex}
+  .av-top{display:flex;align-items:center;gap:18px;padding:16px clamp(20px,4.5vw,64px);
+    border-bottom:1px solid var(--line)}
+  .av-title{flex:1;font-family:var(--latin);font-weight:300;
+    font-size:clamp(18px,3.2vw,30px);letter-spacing:.24em;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .av-close{width:48px;height:48px;font-size:26px;line-height:1;color:var(--ink);flex:0 0 auto}
+  .av-body{flex:1;overflow-y:auto;padding:clamp(28px,5vh,52px) clamp(20px,4.5vw,64px)
+    calc(clamp(36px,6vh,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .av-inner{max-width:1024px;margin:0 auto}
+  .av-inner > .gig:first-child{margin-top:0}
+
+  /* about */
+  .about{max-width:1440px;margin:0 auto;
+    padding:clamp(70px,11vh,130px) clamp(20px,4.5vw,64px) clamp(80px,12vh,130px);scroll-margin-top:60px}
+  .about-inner{max-width:1024px;margin:0 auto}
+  .about-name{font-family:var(--latin);font-weight:300;font-size:clamp(24px,3.2vw,34px);
+    letter-spacing:.4em;line-height:1;margin:0 0 26px}
+  .about-name::before{content:"";display:block;width:36px;height:2px;background:var(--red);margin-bottom:28px}
+  .about-text{font-size:clamp(15px,1.5vw,17px);line-height:2.1;
+    letter-spacing:.06em;margin:0;color:var(--ink)}
+  .about-text a{text-decoration:none;border-bottom:1px solid rgba(236,233,226,.35);
+    transition:color .3s,border-color .3s}
+  .about-text a:hover{color:#fff;border-bottom-color:var(--red)}
+  .about-links{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:34px}
+  .about-links a,.about-links span{font-size:14px;letter-spacing:.16em;color:var(--muted);
+    text-decoration:none;padding:8px 0}
+  .about-links b{color:var(--ink);font-weight:400}
+  .about-links a{border-bottom:1px solid rgba(236,233,226,.35);transition:color .3s,border-color .3s}
+  .about-links a:hover{color:var(--ink);border-bottom-color:var(--red)}
+
+  footer{border-top:1px solid var(--line);padding:30px clamp(20px,4.5vw,64px) 38px;
+    display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;color:var(--faint);font-size:12px;letter-spacing:.22em}
+  footer .fbrand{font-family:var(--latin);font-weight:300;font-size:15px;letter-spacing:.4em;color:var(--muted)}
+  footer .copyright{letter-spacing:.12em}
+
+  /* lightbox */
+  .lightbox{position:fixed;inset:0;z-index:100;background:#030303;display:none;flex-direction:column}
+  .lightbox.open{display:flex}
+  .lb-top{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,44px)}
+  .lb-count{font-family:var(--latin);letter-spacing:.3em;color:var(--muted);font-size:14px}
+  .lb-close{width:48px;height:48px;font-size:26px;line-height:1;color:var(--ink)}
+  .lb-stage{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 clamp(8px,3vw,36px);min-height:0}
+  .lb-stage img{width:auto;height:auto;max-width:min(1180px,calc(100% - 108px));max-height:100%;
+    object-fit:contain;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+  .lb-nav{width:48px;height:64px;font-size:30px;color:var(--muted);flex:0 0 auto}
+  .lb-nav:hover{color:var(--ink)}
+  .lb-cap{text-align:center;padding:18px 20px 30px}
+  .lb-cap .c{font-family:var(--latin);font-size:12px;letter-spacing:.34em;color:var(--muted)}
+
+  @media (max-width:920px){
+    nav.desk{display:none}
+    .burger{display:block}
+    .lb-stage img{max-width:calc(100% - 88px)}
+    .lb-nav{width:38px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header id="header">
+  <a class="brand" href="#top" aria-label="KENT PHOTOGRAPHER"><b>KENT PHOTOGRAPHER</b></a>
+  <nav class="desk" aria-label="メインナビゲーション">
+    <a href="#live">LIVE</a>
+    <a href="#still-life">STILL LIFE</a>
+    <a href="#black-and-white">BLACK &amp; WHITE</a>
+    <a href="#flower">FLOWER</a>
+    <a href="#about">ABOUT</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="メニューを開く" aria-expanded="false"><i></i><i></i></button>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true"></div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1 class="sr-only">KENT</h1>
+    <div class="ph">
+      <img src="images/001.jpg" width="1600" height="1067" alt="青い光の中でスローシャッターにより像が流れるCOLLAPSEの演奏">
+    </div>
+  </div>
+
+  <!-- LIVE: latest three gigs + ARCHIVE -->
+  <section class="work" id="live" data-section="live">
+    <div class="sec-head"><h2>LIVE</h2><span class="line"></span></div>
+    <div class="archive">
+      <button class="archive-entry" data-archive="live" aria-haspopup="dialog">
+        <span class="ae-main">ARCHIVE</span>
+        <span class="ae-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- STILL LIFE -->
+  <section class="work" id="still-life">
+    <div class="sec-head"><h2>STILL LIFE</h2><span class="line"></span></div>
+    <div class="coming-soon">
+      <div class="cs-line"></div>
+      <p>COMING SOON</p>
+    </div>
+  </section>
+
+  <!-- BLACK & WHITE: monochrome only -->
+  <section class="work" id="black-and-white" data-section="bw">
+    <div class="sec-head"><h2>BLACK &amp; WHITE</h2><span class="line"></span></div>
+    <div class="archive">
+      <button class="archive-entry" data-archive="bw" aria-haspopup="dialog">
+        <span class="ae-main">ARCHIVE</span>
+        <span class="ae-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- FLOWER: colour only -->
+  <section class="work" id="flower" data-section="flower">
+    <div class="sec-head"><h2>FLOWER</h2><span class="line"></span></div>
+    <div class="archive">
+      <button class="archive-entry" data-archive="flower" aria-haspopup="dialog">
+        <span class="ae-main">ARCHIVE</span>
+        <span class="ae-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="sec-head"><h2>ABOUT</h2><span class="line"></span></div>
+    <div class="about-inner">
+      <p class="about-name">KENT</p>
+      <p class="about-text">読書家/写真家<br>
+      bookworm / photographer<br>
+      Black &amp; White &amp; Flower<br>
+      Gig / Music photography<br>
+      Work requests via <a href="https://www.instagram.com/mnl_9_nkas/" target="_blank" rel="noopener">Instagram DM</a></p>
+      <div class="about-links">
+        <a href="https://www.instagram.com/mnl_9_nkas/" target="_blank" rel="noopener">Instagram <b>@mnl_9_nkas</b></a>
+        <a href="https://lit.link/kentt9e" target="_blank" rel="noopener">LIT.LINK →</a>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<footer>
+  <span class="fbrand">KENT</span>
+  <span class="copyright">© KENT / 無断転載・二次使用禁止</span>
+</footer>
+
+<!-- ARCHIVE -->
+<div class="archive-view" id="archiveView" role="dialog" aria-modal="true" aria-label="ARCHIVE">
+  <div class="av-top">
+    <h3 class="av-title" id="avTitle">ARCHIVE</h3>
+    <button class="av-close" id="avClose" aria-label="閉じる">×</button>
+  </div>
+  <div class="av-body" id="avBody"><div class="av-inner" id="avInner"></div></div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="写真の拡大表示">
+  <div class="lb-top">
+    <span class="lb-count" id="lbCount"></span>
+    <button class="lb-close" id="lbClose" aria-label="閉じる">×</button>
+  </div>
+  <div class="lb-stage">
+    <button class="lb-nav" id="lbPrev" aria-label="前の写真">‹</button>
+    <img id="lbImg" src="images/002.jpg" alt="">
+    <button class="lb-nav" id="lbNext" aria-label="次の写真">›</button>
+  </div>
+  <div class="lb-cap" id="lbCap"><span class="c" id="lbCat"></span></div>
+</div>
+
+<script>
+(function(){
+  var header=document.getElementById('header');
+  function onScroll(){ header.classList.toggle('scrolled', window.scrollY>40); }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  var burger=document.getElementById('burger');
+  var menu=document.getElementById('mobileMenu');
+  var menuItems=[['#live','LIVE'],['#still-life','STILL LIFE'],
+    ['#black-and-white','BLACK & WHITE'],['#flower','FLOWER'],['#about','ABOUT']];
+  function buildMenu(){
+    menu.textContent='';
+    menuItems.forEach(function(it){
+      var a=document.createElement('a'); a.href=it[0];
+      var b=document.createElement('b'); b.textContent=it[1];
+      a.appendChild(b);
+      a.addEventListener('click',function(){ setMenu(false); });
+      menu.appendChild(a);
+    });
+  }
+  function setMenu(open){
+    document.body.classList.toggle('menu-open',open);
+    burger.setAttribute('aria-expanded',open?'true':'false');
+    burger.setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');
+    menu.setAttribute('aria-hidden',open?'false':'true');
+    document.body.style.overflow=open?'hidden':'';
+    if(open){ buildMenu(); }
+    else { setTimeout(function(){ if(!document.body.classList.contains('menu-open')) menu.textContent=''; },450); }
+  }
+  burger.addEventListener('click',function(){
+    setMenu(!document.body.classList.contains('menu-open'));
+  });
+
+  /* LIVE keeps the block structure: the latest three gigs plus ARCHIVE,
+     each block one large frame with the small frames in a row beneath
+     it, gig name / date / venue and one small Instagram link where the
+     post URL is known. FLOWER and BLACK & WHITE carry no text at all:
+     their frames flow in justified rows of equal height (see
+     layoutJustified), which suits the portrait-heavy flower frames.
+     Everywhere, photos stay at their original aspect ratio — no
+     cropping, no colour alteration. */
+  var DATA={"live": {"label": "LIVE", "top": [{"title": "暗暗裡", "date": "2026.12.26", "venue": "吉祥寺NEPO", "ig": null, "photos": [{"src": "images/003.jpg", "alt": "暗暗裡の三人全員が写るステージ全景、モノクロ写真", "w": 1600, "h": 1067}, {"src": "images/004.jpg", "alt": "仮面のような衣装の演奏者とギタリストのモノクロ写真", "w": 900, "h": 600}, {"src": "images/005.jpg", "alt": "ギターを構える演奏者とドラマーのモノクロ写真", "w": 900, "h": 600}, {"src": "images/006.jpg", "alt": "スローシャッターで像が流れる暗暗裡の演奏、モノクロ写真", "w": 900, "h": 600}, {"src": "images/007.jpg", "alt": "青い光の中でベースを弾く演奏者", "w": 900, "h": 600}]}, {"title": "Fatalbond", "date": "2026.11.28", "venue": "初台WALL", "ig": null, "photos": [{"src": "images/008.jpg", "alt": "両腕を振り上げる演奏者とFatalbondのステージ全景", "w": 1600, "h": 1067}, {"src": "images/009.jpg", "alt": "魚眼で歪むステージと演奏者たち", "w": 900, "h": 600}, {"src": "images/010.jpg", "alt": "スポットライトの下で演奏するバンド全景", "w": 900, "h": 600}, {"src": "images/011.jpg", "alt": "ギタリストと歌うボーカリスト", "w": 900, "h": 600}, {"src": "images/012.jpg", "alt": "モノクロのステージで歌うボーカリストと演奏者たち", "w": 900, "h": 600}]}, {"title": "PLOTOLEMS", "date": "2026.11.14", "venue": "吉祥寺WARP", "ig": "https://www.instagram.com/p/DfwmQeeEhre/", "photos": [{"src": "images/013.jpg", "alt": "モノクロのステージ全景、ギタリストとボーカリスト", "w": 1600, "h": 1067}, {"src": "images/014.jpg", "alt": "紫の光の中で歌うボーカリストの横顔", "w": 900, "h": 600}, {"src": "images/015.jpg", "alt": "ペダルボードを踏む足元のモノクロ写真", "w": 900, "h": 600}, {"src": "images/016.jpg", "alt": "赤い光に染まるドラムキット", "w": 900, "h": 600}, {"src": "images/017.jpg", "alt": "青い光の中でベースを弾く演奏者", "w": 900, "h": 600}]}], "archive": [{"title": "COLLAPSE", "date": "2026.11.08", "venue": "高円寺HIGH", "ig": null, "photos": [{"src": "images/018.jpg", "alt": "マゼンタの中でアンプに覆いかぶさるSHOKO、Flying Vの斜めの線が一番強い", "w": 1600, "h": 1067}, {"src": "images/019.jpg", "alt": "床位置モノクロ、前景ケーブルの絡まりでHIGHの舞台感が出る", "w": 900, "h": 600}, {"src": "images/020.jpg", "alt": "モノクロ歌唱クローズ、顔と髪の質感が立つ", "w": 900, "h": 600}, {"src": "images/021.jpg", "alt": "TSUBASA横顔モノクロ、キット越しの集中感", "w": 900, "h": 600}, {"src": "images/022.jpg", "alt": "KOHEI縦位置、緑スポット下で顔とベースが両方読める", "w": 600, "h": 900}]}, {"title": "瞑想欅", "date": "2026.11.07", "venue": "新宿NINE SPICES", "ig": "https://www.instagram.com/p/DfemYnWkTAz/", "photos": [{"src": "images/023.jpg", "alt": "部屋全体ワイド、5人と客席が同平面に入るフロアライブの密度そのもの", "w": 1600, "h": 1067}, {"src": "images/024.jpg", "alt": "桑原の横顔ソロ、沈んだ黒とシンバルのハイライト", "w": 900, "h": 600}, {"src": "images/025.jpg", "alt": "明るいワイド、髪を振る動きと客との距離感", "w": 900, "h": 600}, {"src": "images/026.jpg", "alt": "ドラムソロ、顔が読めシンバルを押さえる手まで写る", "w": 900, "h": 600}, {"src": "images/027.jpg", "alt": "Jazzmasterソロ、白いボディと壁の影の対角構図", "w": 900, "h": 600}]}, {"title": "COLLAPSE", "date": "2026.11.03", "venue": "新宿NINE SPICES", "ig": "https://www.instagram.com/p/DfUEYQBkiQX/", "photos": [{"src": "images/028.jpg", "alt": "オレンジの煙の中のSHOKO全身＋客席シルエット、正面性と空気感が最強", "w": 1600, "h": 1067}, {"src": "images/029.jpg", "alt": "魚眼カラー全景、逆光とペダルボード前景で視点が変わる", "w": 900, "h": 600}, {"src": "images/030.jpg", "alt": "歌唱クローズ、暖色の輪郭光で顔が一番立つ", "w": 900, "h": 600}, {"src": "images/031.jpg", "alt": "KOHEIモノクロ、メイプル指板の横軸と目を閉じる表情", "w": 900, "h": 600}, {"src": "images/032.jpg", "alt": "髪で顔を覆うSHOKO＋笑うTSUBASA、人間味のある一枚", "w": 900, "h": 600}]}, {"title": "瞑想欅", "date": "2026.10.12", "venue": "西荻窪FLAT", "ig": "https://www.instagram.com/p/DebgIOPEjuR/", "photos": [{"src": "images/033.jpg", "alt": "ダッチ全景、5人が分離して読める唯一級の直線ワイド", "w": 1600, "h": 1067}, {"src": "images/034.jpg", "alt": "桑原の仰ぎ寄り、単体として最強の表情", "w": 900, "h": 600}, {"src": "images/035.jpg", "alt": "ドラム単独、グリッタータム越しの顔とシンバルの幾何", "w": 900, "h": 600}, {"src": "images/036.jpg", "alt": "ロングヘア前景、目を閉じた表情とMarshall群の奥行き", "w": 900, "h": 600}, {"src": "images/037.jpg", "alt": "魚眼全景、円内に5人とペダルボード", "w": 900, "h": 600}]}, {"title": "COLLAPSE", "date": "2026.10.11", "venue": "柴崎mod", "ig": "https://www.instagram.com/p/DeYOMAZkpk2/", "photos": [{"src": "images/038.jpg", "alt": "プロジェクションとスターバーストを背に歌うSHOKO正面、この日の色が一枚で伝わる", "w": 1600, "h": 1067}, {"src": "images/039.jpg", "alt": "琥珀〜ピンクの斜め全景、全員の配置が読める", "w": 900, "h": 600}, {"src": "images/040.jpg", "alt": "KOHEI横顔寄り、放射光とプロジェクションが顔に重なる", "w": 900, "h": 600}, {"src": "images/041.jpg", "alt": "TSUBASAモノクロ、静かで黒が深く締まる", "w": 900, "h": 600}, {"src": "images/042.jpg", "alt": "青い雲プロジェクション前のクローズ、目を閉じた静けさ", "w": 900, "h": 600}]}, {"title": "COLLAPSE", "date": "2026.09.23", "venue": "新宿WildSideTokyo", "ig": "https://www.instagram.com/p/DdqnDXoFGe4/", "photos": [{"src": "images/043.jpg", "alt": "白熱ビームのカラー全景、「COLLAPSE」ロゴと全員の層が入る", "w": 1600, "h": 1067}, {"src": "images/044.jpg", "alt": "SHOKO縦位置モノクロ逆光シルエット、輪郭が立つ", "w": 600, "h": 900}, {"src": "images/045.jpg", "alt": "KOHEI前景カラー、ベースの斜めの線と奥のSHOKOで3層読める", "w": 900, "h": 600}, {"src": "images/046.jpg", "alt": "TSUBASAモノクロ、煙と「LAPSE」文字越しの正面", "w": 900, "h": 600}, {"src": "images/047.jpg", "alt": "モノクロ長秒ゴースト、全体が流れる実験枠", "w": 900, "h": 600}]}, {"title": "the deep sleep", "date": "2026.09.23", "venue": "新宿WildSideTokyo", "ig": "https://www.instagram.com/p/DdtGuomkmiX/", "photos": [{"src": "images/048.jpg", "alt": "二人の歌い手の顔が斜めに重なるクローズ、コラボの近さが一番伝わる", "w": 1600, "h": 1067}, {"src": "images/049.jpg", "alt": "シアン全景、編成全員とネオンサインが入る記録の一枚", "w": 900, "h": 600}, {"src": "images/050.jpg", "alt": "ギターとチェロが大きく読め、暖色の差し色になる", "w": 900, "h": 600}, {"src": "images/051.jpg", "alt": "唯一使えるモノクロ縦位置、沈んだ黒で青の流れを締める", "w": 600, "h": 900}, {"src": "images/052.jpg", "alt": "キーボードへ腕を伸ばす動きと暖色の腕、動感がある", "w": 900, "h": 600}]}, {"title": "natsukage", "date": "2026.09.22", "venue": "小岩BUSH BASH", "ig": "https://www.instagram.com/p/DdoFNezkkCi/", "photos": [{"src": "images/053.jpg", "alt": "ドラム前景＋ベース＋ギター/ボーカルと木板内装が入る、動きのある全景", "w": 1600, "h": 1067}, {"src": "images/054.jpg", "alt": "チェックシャツのベース前傾＋白い楽器の明部が造形として強い", "w": 900, "h": 600}, {"src": "images/055.jpg", "alt": "ギター/ボーカルの顔と歌唱が正面で最も読める", "w": 900, "h": 600}, {"src": "images/056.jpg", "alt": "ドラム単独", "w": 900, "h": 600}, {"src": "images/057.jpg", "alt": "魚眼縦位置、木のトンネル状内装そのものがBUSH BASHの署名", "w": 600, "h": 900}]}, {"title": "瞑想欅", "date": "2026.09.04", "venue": "新宿NINE SPICES", "ig": "https://www.instagram.com/p/Dc5GP5JEUPB/", "photos": [{"src": "images/058.jpg", "alt": "ダッチアングルで5人全員（ドラムの顔含む）が判読できる唯一級の全景", "w": 1600, "h": 1067}, {"src": "images/059.jpg", "alt": "ヘッドレスギターの寄り、顔と8弦が両方読める希少な単独枠", "w": 900, "h": 600}, {"src": "images/060.jpg", "alt": "桑原（Ba）の寄り、表情と奥のドラムの重なりが良い", "w": 900, "h": 600}, {"src": "images/061.jpg", "alt": "Jazzmasterの横顔＋スモーク、白ボディの形が最も綺麗", "w": 900, "h": 600}, {"src": "images/062.jpg", "alt": "ドラム正面、両スティック上げで顔が成立する貴重な1枚", "w": 900, "h": 600}]}, {"title": "Fatalbond", "date": "2026.08.29", "venue": "立川BABEL", "ig": "https://www.instagram.com/p/Dcpo-e0Eccy/", "photos": [{"src": "images/063.jpg", "alt": "モノクロ正面全景、フロント4人＋BABEL看板＋チェック床で会場が即伝わる", "w": 1600, "h": 1067}, {"src": "images/064.jpg", "alt": "琥珀光で指差すボーカル単独、セットで最も表情が強い", "w": 900, "h": 600}, {"src": "images/065.jpg", "alt": "紫/マゼンタでギター＋ベース＋奥のドラムの3人を1枚でカバー", "w": 900, "h": 600}, {"src": "images/066.jpg", "alt": "ドラム単独、オレンジのキットと看板正面", "w": 900, "h": 600}, {"src": "images/067.jpg", "alt": "マイクを持つ手とパスに「2026.8.29 Fatalbond」の手書きが写る署名ディテール", "w": 900, "h": 600}]}, {"title": "PLOTOLEMS", "date": "2026.08.28", "venue": "新宿ANTIKNOCK", "ig": "https://www.instagram.com/p/DcnmGUdEeqP/", "photos": [{"src": "images/068.jpg", "alt": "モノクロ全景、壁の「ANTI KNOCK」ロゴとビームで場所性が立つ表紙", "w": 1600, "h": 1067}, {"src": "images/069.jpg", "alt": "ボーカルのモノクロ横顔寄り、黒の沈みがセットの質の上限", "w": 900, "h": 600}, {"src": "images/070.jpg", "alt": "赤光に燃えるベース単独、セット最高彩度", "w": 900, "h": 600}, {"src": "images/071.jpg", "alt": "紫のドラム単独、顔・スティック・キットが同時に読める", "w": 900, "h": 600}, {"src": "images/072.jpg", "alt": "ペダルボードとサンダルの足元、赤い床まで入る署名ディテール", "w": 900, "h": 600}]}, {"title": "Smany", "date": "2026.07.31", "venue": "永福町sonorium", "ig": "https://www.instagram.com/p/Dbeq2xjkkk8/", "photos": [{"src": "images/073.jpg", "alt": "シアンの光の柱と白壁、ピアノと立つボーカル＋客席で空間全体が印象に残る", "w": 1600, "h": 1067}, {"src": "images/074.jpg", "alt": "ピアノに並ぶ2人と壁の影、デュオの関係性そのもの", "w": 900, "h": 600}, {"src": "images/075.jpg", "alt": "モノクロ縦、額に手を当てて歌うボーカル単独のベスト級", "w": 600, "h": 900}, {"src": "images/076.jpg", "alt": "ピアノに覆いかぶさるピアニスト単独", "w": 900, "h": 600}, {"src": "images/077.jpg", "alt": "床のボーカルの手元と赤いケーブルの輪、公演の署名ディテール", "w": 900, "h": 600}]}, {"title": "PLOTOLEMS", "date": "2026.07.21", "venue": "新宿NINE SPICES", "ig": "https://www.instagram.com/p/DbK3FcgkQNp/", "photos": [{"src": "images/078.jpg", "alt": "高い位置からの引きで3人全員＋客＋バーカウンターまで入り、フロアライブの地理が読める", "w": 1600, "h": 1110}, {"src": "images/079.jpg", "alt": "俯いて弾くギター/ボーカルの暖色寄り、対角の動きが強い", "w": 900, "h": 600}, {"src": "images/080.jpg", "alt": "ベース横顔モノクロ、袖のバンド名文字まで写る記録性", "w": 900, "h": 600}, {"src": "images/081.jpg", "alt": "ドラム正面、背後のスポットが星型に光る唯一級の顔が見える単独枠", "w": 900, "h": 600}, {"src": "images/082.jpg", "alt": "ペダルボード接写、サンダルの足元がこの編成と会場の署名", "w": 900, "h": 600}]}, {"title": "xonto", "date": "2026.07.20", "venue": "柴崎mod", "ig": "https://www.instagram.com/p/DbI1e6akjmo/", "photos": [{"src": "images/083.jpg", "alt": "暖色、屈み込むボーカル前景＋柄シャツのベース＋奥のドラムで熱と編成が伝わる", "w": 1600, "h": 1067}, {"src": "images/084.jpg", "alt": "モノクロ、ロングヘアのギターが髪を振る大きな動き", "w": 900, "h": 600}, {"src": "images/085.jpg", "alt": "黄色幾何学柄シャツ＋赤いベースの寄り、バンドの署名", "w": 900, "h": 600}, {"src": "images/086.jpg", "alt": "モノクロ、眼鏡のボーカル寄り＋奥にベース", "w": 900, "h": 600}, {"src": "images/087.jpg", "alt": "ドラム正面単独、シンバル前景", "w": 900, "h": 600}]}, {"title": "ashverge", "date": "2026.07.20", "venue": "柴崎mod", "ig": "https://www.instagram.com/p/DbF6mm2EWnz/", "photos": [{"src": "images/088.jpg", "alt": "演奏中の熱がある全員寄り全景、白壁グラデーションで奥行きが出る", "w": 1600, "h": 1067}, {"src": "images/089.jpg", "alt": "ボーカル寄り、頭上のケーブルの弧が署名になる最強クローズ", "w": 900, "h": 600}, {"src": "images/090.jpg", "alt": "ダッチの中景、ギター前景＋スティックを構えるドラム", "w": 900, "h": 600}, {"src": "images/091.jpg", "alt": "ドラムがスティックを上げ前景に俯くギター、動きのベスト", "w": 900, "h": 600}, {"src": "images/092.jpg", "alt": "ボーカル後ろ姿のシルエット、髪の流れと黒の沈みが強い", "w": 900, "h": 600}]}, {"title": "Fridays Dinner", "date": "2026.07.20", "venue": "柴崎mod", "ig": "https://www.instagram.com/p/DbIRaXiEdYC/", "photos": [{"src": "images/093.jpg", "alt": "全景、3人の位置関係と壁のシンバルの大きな影が揃う", "w": 1600, "h": 1067}, {"src": "images/094.jpg", "alt": "モノクロ横顔寄り、最も黒が沈むクローズ", "w": 900, "h": 600}, {"src": "images/095.jpg", "alt": "サンバーストのベース中景、単独枠", "w": 900, "h": 600}, {"src": "images/096.jpg", "alt": "ドラム寄り、白いキットと表情が読める", "w": 900, "h": 600}, {"src": "images/097.jpg", "alt": "絶叫の寄り（カラー）、表情の激しさで印象を締める", "w": 900, "h": 600}]}, {"title": "tattered the wall", "date": "2026.07.20", "venue": "柴崎mod", "ig": "https://www.instagram.com/p/DbIjiJYktzD/", "photos": [{"src": "images/098.jpg", "alt": "青いスモークが画面を支配する全景、迫力はセット随一", "w": 1600, "h": 1067}, {"src": "images/099.jpg", "alt": "モノクロ、ベース/ボーカルの横顔で顔と楽器が最も読める", "w": 900, "h": 600}, {"src": "images/100.jpg", "alt": "青紫のドラム寄り、両スティック振り上げの動き", "w": 900, "h": 600}, {"src": "images/101.jpg", "alt": "卓上の手と機材の接写、バンド固有の署名ディテール", "w": 900, "h": 600}, {"src": "images/102.jpg", "alt": "モノクロ、エレクトロニクス担当の後ろ姿＋卓、髪の逆光", "w": 900, "h": 600}]}, {"title": "PLOTOLEMS", "date": "2026.05.31", "venue": "高円寺HIGH", "ig": "https://www.instagram.com/p/DZBwTXxEm6H/", "photos": [{"src": "images/103.jpg", "alt": "3人全員が入る唯一のカット。縦位置だが放射ビームと奥行きで表紙の上限", "w": 1067, "h": 1600}, {"src": "images/104.jpg", "alt": "赤フェーズのベース単独、壁の光模様と奥のキットで情報量が多い", "w": 900, "h": 600}, {"src": "images/105.jpg", "alt": "青の中で叫ぶボーカル＆ギター", "w": 900, "h": 600}, {"src": "images/106.jpg", "alt": "キット正面のドラム単独、暗いモノクロ調で黒が締まる", "w": 900, "h": 600}, {"src": "images/107.jpg", "alt": "ペダルボード接写、裾の「KOENJI HIGH」パスまで読める会場の署名カット", "w": 900, "h": 600}]}, {"title": "COLLAPSE", "date": "2026.05.30", "venue": "新宿NINE SPICES", "ig": "https://www.instagram.com/p/DY_0odCEslK/", "photos": [{"src": "images/108.jpg", "alt": "モノクロのビーム全景、全員＋前景ペダルボードまで入る唯一級の表紙", "w": 1600, "h": 1067}, {"src": "images/109.jpg", "alt": "赤い全景、煙と赤スポットで熱量が伝わり大と色が重ならない", "w": 900, "h": 600}, {"src": "images/110.jpg", "alt": "シアンのSHOKO寄り、看板級の単独枠", "w": 900, "h": 600}, {"src": "images/111.jpg", "alt": "暖色の霞の中でスティックを上げるTSUBASA、ドラム単独の最良", "w": 900, "h": 590}, {"src": "images/112.jpg", "alt": "モノクロのペダルボード接写、ブーツとドレス裾が入る署名ディテール", "w": 900, "h": 600}]}, {"title": "Is Survived By", "date": "2026.05.15", "venue": "初台WALL", "ig": "https://www.instagram.com/p/DYZQpN_EZEq/", "photos": [{"src": "images/113.jpg", "alt": "琥珀の全景、2人全員＋WALLバナー＋ビームが1枚に入る表紙", "w": 1600, "h": 1067}, {"src": "images/114.jpg", "alt": "両手で頭を抱えて絶叫するモノクロ縦寄り、この公演で一番一枚に残るポーズ", "w": 600, "h": 900}, {"src": "images/115.jpg", "alt": "両スティックを掲げるドラム正面、顔が読める数少ない単独", "w": 900, "h": 600}, {"src": "images/116.jpg", "alt": "モノクロの引き全景、表紙と対になる締め", "w": 900, "h": 600}, {"src": "images/117.jpg", "alt": "ペダルケースと手書きセトリの接写、「BIG Mouth」の文字まで写る記録性のあるディテール", "w": 900, "h": 600}]}, {"title": "COLLAPSE", "date": "2026.03.29", "venue": "高円寺HIGH", "ig": "https://www.instagram.com/p/DWgK23OEdZa/", "photos": [{"src": "images/118.jpg", "alt": "カラーのビーム全景、全員が入り前景ベースで奥行きのある表紙", "w": 1600, "h": 1067}, {"src": "images/119.jpg", "alt": "マゼンタ×ブルーの中で屈むYU、低い視点が強い単独枠", "w": 900, "h": 600}, {"src": "images/120.jpg", "alt": "Flying Vに覆いかぶさるSHOKOのモノクロ、シューゲイザーの「壁」そのもの", "w": 900, "h": 600}, {"src": "images/121.jpg", "alt": "キット越しのTSUBASA横顔、ドラム唯一の単独カット", "w": 600, "h": 900}, {"src": "images/122.jpg", "alt": "モノクロのビーム全景、大と対になる幾何学の締め", "w": 900, "h": 600}]}]}, "flower": {"label": "FLOWER", "top": [{"title": "サザンカ・彼岸花", "date": "2026.09–11", "venue": "", "ig": null, "photos": [{"src": "images/123.jpg", "alt": "玉ボケの中に咲くサザンカの一輪", "w": 1600, "h": 1067}, {"src": "images/124.jpg", "alt": "濃いピンクのサザンカの寄り", "w": 900, "h": 600}, {"src": "images/125.jpg", "alt": "回転ICMの渦に浮かぶサザンカ", "w": 900, "h": 600}, {"src": "images/126.jpg", "alt": "彼岸花の群生の奥行き、赤の密度", "w": 900, "h": 600}, {"src": "images/127.jpg", "alt": "黒背景に浮かぶ彼岸花", "w": 900, "h": 600}]}, {"title": "彼岸花・百合", "date": "2026.06–09", "venue": "", "ig": null, "photos": [{"src": "images/128.jpg", "alt": "黒い蝶と赤い彼岸花の群生", "w": 1600, "h": 850}, {"src": "images/129.jpg", "alt": "苔むした幹と彼岸花", "w": 900, "h": 600}, {"src": "images/130.jpg", "alt": "淡いピンクの百合の正面", "w": 600, "h": 900}, {"src": "images/131.jpg", "alt": "百合の蕾の横顔", "w": 600, "h": 900}, {"src": "images/132.jpg", "alt": "白百合の群生と枯れた花", "w": 600, "h": 900}]}, {"title": "百合・紫陽花", "date": "2026.06", "venue": "", "ig": null, "photos": [{"src": "images/133.jpg", "alt": "濃いピンクの百合の寄りと雄しべ", "w": 1067, "h": 1600}, {"src": "images/134.jpg", "alt": "紫の紫陽花の房", "w": 600, "h": 900}, {"src": "images/135.jpg", "alt": "額紫陽花", "w": 600, "h": 900}, {"src": "images/136.jpg", "alt": "三段に重なる紫陽花の房", "w": 600, "h": 900}, {"src": "images/137.jpg", "alt": "水色の紫陽花と玉ボケ", "w": 600, "h": 900}]}], "archive": [{"title": "蓮・ばら", "date": "2026.05–06", "venue": "", "ig": null, "photos": [{"src": "images/138.jpg", "alt": "闇に浮かぶ濃いピンクの蓮", "w": 1067, "h": 1600}, {"src": "images/139.jpg", "alt": "蓮の蕾", "w": 600, "h": 900}, {"src": "images/140.jpg", "alt": "深紅のばらの一輪", "w": 600, "h": 900}, {"src": "images/141.jpg", "alt": "橙のばらの群生", "w": 600, "h": 900}, {"src": "images/142.jpg", "alt": "淡い桃色のばら", "w": 600, "h": 900}]}, {"title": "ネモフィラ", "date": "2026.04", "venue": "", "ig": null, "photos": [{"src": "images/143.jpg", "alt": "ネモフィラの一輪の立ち姿", "w": 1067, "h": 1600}, {"src": "images/144.jpg", "alt": "ネモフィラの群生", "w": 600, "h": 900}, {"src": "images/145.jpg", "alt": "ボケの中のネモフィラ", "w": 600, "h": 900}, {"src": "images/146.jpg", "alt": "ネモフィラの寄り", "w": 600, "h": 900}, {"src": "images/147.jpg", "alt": "ネモフィラの群生とボケ", "w": 600, "h": 900}]}]}, "bw": {"label": "BLACK & WHITE", "top": [{"title": "森林・八国山", "date": "2026.12.06", "venue": "", "ig": null, "photos": [{"src": "images/148.jpg", "alt": "八国山の森林、モノクロ写真", "w": 1600, "h": 1067}, {"src": "images/149.jpg", "alt": "木々の間を進む森のモノクロ写真", "w": 600, "h": 900}, {"src": "images/150.jpg", "alt": "幹と枝が重なる森のモノクロ写真", "w": 600, "h": 900}, {"src": "images/151.jpg", "alt": "光の差す森のモノクロ写真", "w": 600, "h": 900}, {"src": "images/152.jpg", "alt": "冬の森のモノクロ写真", "w": 600, "h": 900}]}, {"title": "日本橋", "date": "2026.12.04", "venue": "", "ig": null, "photos": [{"src": "images/153.jpg", "alt": "日本橋の麒麟二体を斜めに見上げるモノクロ写真", "w": 1600, "h": 1067}, {"src": "images/154.jpg", "alt": "日本橋の麒麟と歩く人", "w": 600, "h": 900}, {"src": "images/155.jpg", "alt": "三越の縦位置全景、モノクロ写真", "w": 600, "h": 900}, {"src": "images/156.jpg", "alt": "柱頭の列、建築の質感", "w": 900, "h": 600}, {"src": "images/157.jpg", "alt": "三井のファサードを斜めに見るモノクロ写真", "w": 900, "h": 600}]}, {"title": "横浜", "date": "2026.11.22", "venue": "", "ig": null, "photos": [{"src": "images/158.jpg", "alt": "横浜・山手のモノクロ写真", "w": 1600, "h": 1067}, {"src": "images/159.jpg", "alt": "横浜の教会と木々、モノクロ写真", "w": 600, "h": 900}, {"src": "images/160.jpg", "alt": "横浜の街並みのモノクロ写真", "w": 600, "h": 900}, {"src": "images/161.jpg", "alt": "根岸の森のモノクロ写真", "w": 600, "h": 900}, {"src": "images/162.jpg", "alt": "横浜の建物と空、モノクロ写真", "w": 600, "h": 900}]}], "archive": [{"title": "ドコモタワー・スカイツリー", "date": "2026.11", "venue": "", "ig": null, "photos": [{"src": "images/163.jpg", "alt": "電線越しに見るドコモタワー、モノクロ写真", "w": 1067, "h": 1600}, {"src": "images/164.jpg", "alt": "ドコモタワーのモノクロ写真", "w": 600, "h": 900}, {"src": "images/165.jpg", "alt": "ドコモタワーの先端、モノクロ写真", "w": 600, "h": 900}, {"src": "images/166.jpg", "alt": "駅舎越しのドコモタワー、モノクロ写真", "w": 900, "h": 600}, {"src": "images/167.jpg", "alt": "光跡のICM、モノクロ写真", "w": 900, "h": 612}]}, {"title": "海月・森", "date": "", "venue": "", "ig": null, "photos": [{"src": "images/168.jpg", "alt": "黒地に浮かぶ海月の触手、モノクロ写真", "w": 1067, "h": 1600}, {"src": "images/169.jpg", "alt": "抽象的なICMのモノクロ写真", "w": 600, "h": 900}, {"src": "images/170.jpg", "alt": "地下の目のオブジェと人の流れ、モノクロ写真", "w": 600, "h": 900}, {"src": "images/171.jpg", "alt": "冬の林のモノクロ写真", "w": 600, "h": 900}, {"src": "images/172.jpg", "alt": "枝の網のモノクロ写真", "w": 600, "h": 900}]}]}};
+
+  function makeShot(photo,cat){
+    var fig=document.createElement('figure');
+    fig.className='shot'; fig.tabIndex=0;
+    fig.setAttribute('data-cat',cat);
+    fig.setAttribute('role','button');
+    fig.setAttribute('aria-label','写真を拡大表示');
+    var img=document.createElement('img');
+    img.src=photo.src; img.alt=photo.alt; img.loading='lazy';
+    img.width=photo.w; img.height=photo.h;
+    fig.appendChild(img);
+    return fig;
+  }
+  function makeBlock(block){
+    var wrap=document.createElement('div'); wrap.className='gig';
+    var inner=document.createElement('div');
+    inner.className='gig-inner'+(block.photos[0].h>block.photos[0].w?' portrait':'');
+    var head=document.createElement('div'); head.className='gig-head';
+    var h=document.createElement('h3'); h.textContent=block.title;
+    head.appendChild(h);
+    if(block.date||block.venue){
+      var meta=document.createElement('p'); meta.className='gig-meta';
+      meta.textContent=block.date;
+      if(block.venue){
+        var venue=document.createElement('span'); venue.className='venue';
+        venue.textContent='\u3000'+block.venue; meta.appendChild(venue);
+      }
+      head.appendChild(meta);
+    }
+    if(block.ig){
+      var a=document.createElement('a');
+      a.className='ig-link'; a.href=block.ig;
+      a.target='_blank'; a.rel='noopener';
+      a.textContent='Instagram \u2192';
+      a.setAttribute('aria-label',block.title+' '+block.date+' Instagram投稿');
+      head.appendChild(a);
+    }
+    inner.appendChild(head);
+    var cat=block.title+(block.date?' '+block.date:'');
+    inner.appendChild(makeShot(block.photos[0],cat));
+    if(block.photos.length>1){
+      var strip=document.createElement('div'); strip.className='gig-strip';
+      strip.style.gridTemplateColumns='repeat('+(block.photos.length-1)+',1fr)';
+      for(var i=1;i<block.photos.length;i++){
+        strip.appendChild(makeShot(block.photos[i],cat));
+      }
+      inner.appendChild(strip);
+    }
+    wrap.appendChild(inner);
+    return wrap;
+  }
+  /* Justified rows for FLOWER / BLACK & WHITE: choose row breaks that
+     keep every row near a target height. Within a row, frame widths
+     are proportional to aspect ratio, so all frames share the row
+     height exactly and nothing is cropped. A short final row is held
+     at the target height and centred instead of being stretched. */
+  function makeJustified(blocks){
+    var box=document.createElement('div'); box.className='justified';
+    blocks.forEach(function(block){
+      block.photos.forEach(function(photo){
+        var fig=makeShot(photo,'');
+        fig.setAttribute('data-ar',photo.w/photo.h);
+        box.appendChild(fig);
+      });
+    });
+    return box;
+  }
+  function layoutJustified(box){
+    var figs=Array.prototype.slice.call(box.querySelectorAll('figure.shot'));
+    var W=box.clientWidth;
+    if(!W||!figs.length) return;
+    var gap=Math.round(Math.min(14,Math.max(8,W*0.012)));
+    var target=W<560?165:(W<900?230:315);
+    var ars=figs.map(function(f){ return parseFloat(f.getAttribute('data-ar')); });
+    var n=figs.length, memo={};
+    function best(i){
+      if(i>=n) return {cost:0,rows:[]};
+      if(memo[i]) return memo[i];
+      var sum=0, chosen=null;
+      for(var k=1;k<=Math.min(7,n-i);k++){
+        sum+=ars[i+k-1];
+        var fillH=(W-gap*(k-1))/sum;
+        var isLast=(i+k===n);
+        var capped=isLast&&fillH>target*1.3;
+        var h=capped?target:fillH;
+        var cost=Math.pow((h-target)/target,2);
+        if(capped){
+          var unfilled=1-(sum*target+gap*(k-1))/W;
+          cost+=Math.pow(Math.max(unfilled,0),2)*0.6+0.02;
+        }
+        if(fillH<target*0.5) cost+=1;
+        var rest=best(i+k);
+        var total=cost+rest.cost;
+        if(!chosen||total<chosen.cost){
+          chosen={cost:total,rows:[{from:i,count:k,h:h,capped:capped}].concat(rest.rows)};
+        }
+      }
+      memo[i]=chosen;
+      return chosen;
+    }
+    var plan=best(0).rows;
+    box.textContent='';
+    plan.forEach(function(row,r){
+      var line=document.createElement('div');
+      line.className='jrow'+(row.capped?' center':'');
+      line.style.gap=gap+'px';
+      if(r<plan.length-1) line.style.marginBottom=gap+'px';
+      for(var j=0;j<row.count;j++){
+        var fig=figs[row.from+j];
+        fig.style.width=(ars[row.from+j]*row.h)+'px';
+        line.appendChild(fig);
+      }
+      box.appendChild(line);
+    });
+  }
+  function layoutAllJustified(){
+    Array.prototype.forEach.call(document.querySelectorAll('.justified'),layoutJustified);
+  }
+  var resizeTimer=null;
+  window.addEventListener('resize',function(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(layoutAllJustified,150);
+  });
+
+  Object.keys(DATA).forEach(function(key){
+    var sec=document.querySelector('section[data-section="'+key+'"]');
+    if(!sec) return;
+    var anchor=sec.querySelector('.archive');
+    if(key==='live'){
+      DATA[key].top.forEach(function(block){
+        sec.insertBefore(makeBlock(block),anchor);
+      });
+    }else{
+      sec.insertBefore(makeJustified(DATA[key].top),anchor);
+    }
+  });
+  layoutAllJustified();
+
+  /* Archive overlay */
+  var av=document.getElementById('archiveView'), avInner=document.getElementById('avInner'),
+      avBody=document.getElementById('avBody'), avTitle=document.getElementById('avTitle'),
+      lastOpener=null;
+  function avOpen(btn){
+    var key=btn.getAttribute('data-archive');
+    avInner.textContent='';
+    if(key==='live'){
+      DATA[key].archive.forEach(function(block){
+        avInner.appendChild(makeBlock(block));
+      });
+    }else{
+      avInner.appendChild(makeJustified(DATA[key].archive));
+    }
+    avTitle.textContent=DATA[key].label+' \u2014 ARCHIVE';
+    lastOpener=btn;
+    av.classList.add('open');
+    layoutAllJustified();
+    avBody.scrollTop=0;
+    document.body.style.overflow='hidden';
+    document.getElementById('avClose').focus();
+  }
+  function avClose(){
+    av.classList.remove('open');
+    document.body.style.overflow='';
+    if(lastOpener) lastOpener.focus();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.archive-entry'),function(btn){
+    btn.addEventListener('click',function(){ avOpen(btn); });
+  });
+  document.getElementById('avClose').addEventListener('click',avClose);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && av.classList.contains('open') &&
+       !document.getElementById('lightbox').classList.contains('open')) avClose();
+  });
+
+  /* Lightbox navigates within the block (LIVE) or the whole flowing
+     gallery (FLOWER / BLACK & WHITE) the photo belongs to. */
+  var shots=[], cur=0;
+  var lb=document.getElementById('lightbox'), lbImg=document.getElementById('lbImg'),
+      lbCap=document.getElementById('lbCap'), lbCat=document.getElementById('lbCat'),
+      lbCount=document.getElementById('lbCount');
+  function show(i){
+    cur=(i+shots.length)%shots.length;
+    var fig=shots[cur], img=fig.querySelector('img');
+    lbImg.src=img.getAttribute('src'); lbImg.alt=img.alt;
+    var cat=fig.getAttribute('data-cat')||'';
+    lbCat.textContent=cat;
+    lbCap.style.display=cat?'':'none';
+    lbCount.textContent=(cur+1)+' / '+shots.length;
+  }
+  function open(fig){
+    var scope=fig.closest('.gig,.justified')||fig.closest('section')||document;
+    shots=Array.prototype.slice.call(scope.querySelectorAll('figure.shot'));
+    show(shots.indexOf(fig));
+    lb.classList.add('open'); document.body.style.overflow='hidden';
+    document.getElementById('lbClose').focus();
+  }
+  function close(){
+    lb.classList.remove('open');
+    document.body.style.overflow=av.classList.contains('open')?'hidden':'';
+  }
+  document.addEventListener('click',function(e){
+    var fig=e.target.closest?e.target.closest('figure.shot'):null;
+    if(fig) open(fig);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    var fig=e.target.closest?e.target.closest('figure.shot'):null;
+    if(fig){ e.preventDefault(); open(fig); }
+  });
+  document.getElementById('lbClose').addEventListener('click',close);
+  document.getElementById('lbPrev').addEventListener('click',function(){ show(cur-1); });
+  document.getElementById('lbNext').addEventListener('click',function(){ show(cur+1); });
+  lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    if(e.key==='ArrowLeft') show(cur-1);
+    if(e.key==='ArrowRight') show(cur+1);
+  });
+  var tx=null;
+  lb.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
+  lb.addEventListener('touchend',function(e){
+    if(tx===null) return;
+    var dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>48) show(cur+(dx<0?1:-1));
+    tx=null;
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
